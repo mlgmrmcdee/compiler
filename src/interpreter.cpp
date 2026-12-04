@@ -359,13 +359,15 @@ public:
         const SemanticResult& compiled,
         std::istream& input,
         std::ostream& output,
-        std::size_t maxSteps
+        std::size_t maxSteps,
+        TraceCallback trace
     )
         : compiled_(compiled),
           program_(compiled.poliz),
           input_(input),
           output_(output),
-          maxSteps_(maxSteps) {}
+          maxSteps_(maxSteps),
+          trace_(std::move(trace)) {}
 
     RuntimeResult run() {
         try {
@@ -380,16 +382,19 @@ public:
 
                 ++result_.steps;
 
+                const auto address = pc_;
                 const auto& instruction = program_.code[pc_];
 
                 if (instruction.op == OpCode::Halt) {
                     if (!stack_.empty())
                         fail("Stack is not empty at HALT");
 
+                    recordTrace(address, instruction);
                     break;
                 }
 
                 executeInstruction(instruction);
+                recordTrace(address, instruction);
             }
         } catch (const std::exception& e) {
             result_.error = RuntimeError{pc_, e.what()};
@@ -404,11 +409,73 @@ private:
     std::istream& input_;
     std::ostream& output_;
     std::size_t maxSteps_;
+    TraceCallback trace_;
 
     RuntimeResult result_;
     std::vector<ValueType> types_;
     std::vector<StackItem> stack_;
     std::size_t pc_ = 0;
+
+    void recordTrace(
+        std::size_t address,
+        const Instruction& instruction
+    ) {
+        if (!trace_)
+            return;
+
+        std::ostringstream stack;
+        std::ostringstream memory;
+        std::ostringstream output;
+
+        stack << "[";
+
+        for (std::size_t i = 0; i < stack_.size(); ++i) {
+            if (i)
+                stack << ", ";
+
+            std::visit([&](const auto& item) {
+                using T = std::decay_t<decltype(item)>;
+
+                if constexpr (std::is_same_v<T, Value>) {
+                    stack << formatValue(item);
+                } else if constexpr (
+                    std::is_same_v<T, Address>
+                ) {
+                    stack << "&"
+                          << program_.variables.at(item.index);
+                } else {
+                    stack << "L" << item.index;
+                }
+            }, stack_[i]);
+        }
+
+        stack << "]";
+
+        for (std::size_t i = 0;
+             i < result_.memory.size(); ++i) {
+            if (i)
+                memory << "; ";
+
+            memory << program_.variables[i] << "=";
+
+            if (result_.memory[i])
+                memory << formatValue(*result_.memory[i]);
+            else
+                memory << "?";
+        }
+
+        if (!result_.output.empty())
+            output << formatValue(result_.output.back());
+
+        trace_(TraceStep{
+            result_.steps,
+            address,
+            formatInstruction(program_, instruction),
+            stack.str(),
+            memory.str(),
+            output.str()
+        });
+    }
 
     void initialize() {
         if (!compiled_.ok())
@@ -616,10 +683,12 @@ RuntimeResult Interpreter::execute(
     const SemanticResult& compiled,
     std::istream& input,
     std::ostream& output,
-    std::size_t maxSteps
+    std::size_t maxSteps,
+    TraceCallback trace
 ) const {
     return Machine(
-        compiled, input, output, maxSteps
+        compiled, input, output, maxSteps,
+        std::move(trace)
     ).run();
 }
 

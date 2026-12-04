@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Compiler321411 VERSION 0.7.0 LANGUAGES CXX)
+project(Compiler321411 VERSION 0.9.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,3 +43,7 @@ foreach(test lexer parser semantic poliz interpreter)
     target_link_libraries(${test}_tests PRIVATE compiler_core)
     add_test(NAME ${test}_tests COMMAND ${test}_tests)
 endforeach()
+
+add_executable(trace_tests tests/trace_tests.cpp)
+target_link_libraries(trace_tests PRIVATE compiler_core)
+add_test(NAME trace_tests COMMAND trace_tests)

@@ -8,7 +8,7 @@
 #include <sstream>
 
 int main(int argc, char* argv[]) {
-    std::cout << "Compiler 321411\nVersion 0.7.0\n\n";
+    std::cout << "Compiler 321411\nVersion 0.9.0\n\n";
 
     std::string source = R"({
     x, y : #;
@@ -148,9 +148,52 @@ int main(int argc, char* argv[]) {
 
     std::cout << "\nPROGRAM EXECUTION:\n";
 
+    constexpr std::size_t traceLimit = 2000;
+
+    std::vector<mc::TraceStep> trace;
+    trace.reserve(traceLimit);
+
+    bool traceTruncated = false;
+    std::size_t traceBytes = 0;
+
     const auto runtime = mc::Interpreter{}.execute(
-        semantic, std::cin, std::cout
+        semantic,
+        std::cin,
+        std::cout,
+        1000000,
+        [&](const mc::TraceStep& step) {
+            const auto bytes =
+                step.operation.size() +
+                step.stack.size() +
+                step.memory.size() +
+                step.output.size() + 100;
+
+            if (traceTruncated ||
+                trace.size() >= traceLimit ||
+                traceBytes + bytes > 2000000) {
+                traceTruncated = true;
+                return;
+            }
+
+            trace.push_back(step);
+            traceBytes += bytes;
+        }
     );
+
+    std::cout << "\nEXECUTION TRACE:\n";
+
+    for (const auto& step : trace) {
+        std::cout
+            << step.step << " | "
+            << step.instruction << " | "
+            << step.operation << " | "
+            << step.stack << " | "
+            << step.memory << " | "
+            << step.output << '\n';
+    }
+
+    if (traceTruncated)
+        std::cout << "TRACE LIMIT REACHED\n";
 
     if (!runtime.ok()) {
         std::cerr << "Runtime error at instruction "

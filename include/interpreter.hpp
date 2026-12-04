@@ -4,6 +4,7 @@
 
 #include <iosfwd>
 #include <optional>
+#include <functional>
 
 namespace mc {
 
@@ -11,6 +12,18 @@ struct RuntimeError {
     std::size_t instruction;
     std::string message;
 };
+
+struct TraceStep {
+    std::size_t step;
+    std::size_t instruction;
+    std::string operation;
+    std::string stack;
+    std::string memory;
+    std::string output;
+};
+
+using TraceCallback =
+    std::function<void(const TraceStep&)>;
 
 struct RuntimeResult {
     std::vector<std::optional<Value>> memory;
@@ -31,7 +44,8 @@ public:
         const SemanticResult& compiled,
         std::istream& input,
         std::ostream& output,
-        std::size_t maxSteps = 1000000
+        std::size_t maxSteps = 1000000,
+        TraceCallback trace = {}
     ) const;
 };
 

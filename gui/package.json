@@ -1,6 +1,6 @@
 {
   "name": "compiler-321411",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Educational compiler for variant 321411",
   "main": "main.js",
   "private": true,

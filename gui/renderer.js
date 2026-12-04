@@ -249,6 +249,7 @@ function parseOutput(stdout) {
         "SYMBOL TABLE:": "symbols",
         "POLIZ:": "poliz",
         "PROGRAM EXECUTION:": "output",
+        "EXECUTION TRACE:": "trace",
         "FINAL VARIABLE VALUES:": "memory"
     };
 
@@ -411,6 +412,11 @@ function renderTab() {
             rows
         ));
 
+        return;
+    }
+
+    if (currentTab === "trace") {
+        renderExecutionTrace(container, lines);
         return;
     }
 
@@ -672,3 +678,211 @@ setSource(
     "demo.txt",
     examples.demo.input
 );
+
+/* Editor improvements - v0.8.0 */
+
+
+
+
+
+
+
+editor.addEventListener("keydown", event => {
+    if (running) return;
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+
+        const position = editor.selectionStart;
+        const before = editor.value.slice(0, position);
+        const line = before.split("\n").at(-1);
+
+        let indent = line.match(/^[ \t]*/)[0];
+
+        if (/(?:\{|then|else|do)\s*$/.test(line)) {
+            indent += "    ";
+        }
+
+        editor.setRangeText(
+            "\n" + indent,
+            editor.selectionStart,
+            editor.selectionEnd,
+            "end"
+        );
+
+        editor.dispatchEvent(new Event("input"));
+    }
+
+    
+
+    if (event.ctrlKey && event.key === "]") {
+        event.preventDefault();
+
+        const source = editor.value;
+        const position = editor.selectionStart;
+
+        const pairs = {
+            "(": ")",
+            "{": "}",
+            ")": "(",
+            "}": "{"
+        };
+
+        // Ignore comments when matching brackets.
+        const clean = source.replace(
+            /![^!]*(?:!|$)/g,
+            text => " ".repeat(text.length)
+        );
+
+        const start = pairs[clean[position]]
+            ? position
+            : position - 1;
+
+        const bracket = clean[start];
+        const target = pairs[bracket];
+
+        if (!target) return;
+
+        const direction =
+            bracket === "(" || bracket === "{" ? 1 : -1;
+
+        let depth = 1;
+
+        for (
+            let i = start + direction;
+            i >= 0 && i < clean.length;
+            i += direction
+        ) {
+            if (clean[i] === bracket) depth++;
+            if (clean[i] === target) depth--;
+
+            if (depth === 0) {
+                editor.setSelectionRange(i, i + 1);
+                updateEditor();
+                break;
+            }
+        }
+    }
+});
+
+inputEditor.addEventListener("input", () => {
+    if (!running) {
+        clearResults();
+        status("Input data changed");
+    }
+});
+
+
+function renderExecutionTrace(container, lines) {
+    const rows = lines
+        .filter(line => /^\s*\d+\s*\|/.test(line))
+        .map(line => line.split("|").map(x => x.trim()));
+
+    const limited = lines.some(
+        line => line.includes("TRACE LIMIT REACHED")
+    );
+
+    if (!rows.length) {
+        container.textContent = "No trace data";
+        return;
+    }
+
+    let position = 0;
+
+    const controls = document.createElement("div");
+    controls.className = "trace-controls";
+
+    const first = document.createElement("button");
+    first.textContent = "|<";
+
+    const prev = document.createElement("button");
+    prev.textContent = "<";
+
+    const next = document.createElement("button");
+    next.textContent = ">";
+
+    const last = document.createElement("button");
+    last.textContent = ">|";
+
+    const counter = document.createElement("span");
+
+
+    controls.append(
+        first, prev, counter, next, last
+    );
+
+    const details = document.createElement("div");
+    details.className = "trace-details";
+
+    const table = createTable(
+        ["Step", "Address", "Instruction",
+         "Stack", "Memory", "Last output"],
+        rows
+    );
+
+    function show(index, scroll = true) {
+        position = Math.max(
+            0, Math.min(index, rows.length - 1)
+        );
+
+        const row = rows[position];
+
+        counter.textContent =
+            `${position + 1} / ${rows.length}`;
+
+
+        first.disabled = prev.disabled = position === 0;
+        last.disabled = next.disabled =
+            position === rows.length - 1;
+
+        details.replaceChildren(createTable(
+            ["Property", "Value"],
+            [
+                ["Instruction address", row[1]],
+                ["Executed instruction", row[2]],
+                ["Stack (after instruction)", row[3]],
+                ["Variable memory", row[4]],
+                ["Last output", row[5] || "-"]
+            ]
+        ));
+
+        const body = table.tBodies[0];
+
+        for (const tr of body.rows)
+            tr.classList.remove("trace-active");
+
+        const active = body.rows[position];
+        active.classList.add("trace-active");
+
+        if (scroll) {
+            active.scrollIntoView({
+                block: "nearest"
+            });
+        }
+    }
+
+    first.onclick = () => show(0);
+    prev.onclick = () => show(position - 1);
+    next.onclick = () => show(position + 1);
+    last.onclick = () => show(rows.length - 1);
+
+
+    Array.from(table.tBodies[0].rows).forEach(
+        (row, index) => {
+            row.onclick = () => show(index, false);
+        }
+    );
+
+    container.append(controls, details);
+
+    if (limited) {
+        const warning = document.createElement("p");
+        warning.className = "trace-warning";
+        warning.textContent =
+            "Trace recording limit reached.";
+        container.append(warning);
+    }
+
+    container.append(table);
+    show(0, false);
+}
