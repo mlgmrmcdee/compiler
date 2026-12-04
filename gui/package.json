@@ -1,13 +1,53 @@
 {
-  "name": "compiler-321411",
-  "version": "0.9.0",
-  "description": "Educational compiler for variant 321411",
-  "main": "main.js",
-  "private": true,
-  "scripts": {
-    "start": "electron ."
-  },
-  "devDependencies": {
-    "electron": "latest"
-  }
+    "name": "compiler-321411",
+    "version": "0.9.0",
+    "description": "Educational compiler for variant 321411",
+    "main": "main.js",
+    "private": true,
+    "scripts": {
+        "start": "electron .",
+        "dist": "electron-builder --win --x64"
+    },
+    "devDependencies": {
+        "electron": "latest",
+        "electron-builder": "26.18.0"
+    },
+    "author": "Compiler 321411",
+    "build": {
+        "appId": "ru.education.compiler321411",
+        "extraResources": [
+            {
+                "to": "bin/compiler.exe",
+                "from": "bin/compiler.exe"
+            }
+        ],
+        "asar": true,
+        "nsis": {
+            "oneClick": false,
+            "artifactName": "Compiler-321411-Setup.exe",
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "allowToChangeInstallationDirectory": true
+        },
+        "files": [
+            "*.js",
+            "*.html",
+            "*.css",
+            "package.json",
+            "assets/**/*"
+        ],
+        "directories": {
+            "output": "../dist"
+        },
+        "portable": {
+            "artifactName": "Compiler-321411-Portable.exe"
+        },
+        "win": {
+            "target": [
+                "portable",
+                "nsis"
+            ]
+        },
+        "productName": "Compiler 321411"
+    }
 }

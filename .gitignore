@@ -14,3 +14,4 @@ node_modules/
 *.zip
 CMakeCache.txt
 CMakeFiles/
+/dist/

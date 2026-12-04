@@ -44,9 +44,12 @@ function createWindow() {
 }
 
 function executablePath() {
+    const directory = app.isPackaged
+        ? path.join(process.resourcesPath, "bin")
+        : path.join(__dirname, "bin");
+
     return path.join(
-        __dirname,
-        "bin",
+        directory,
         process.platform === "win32"
             ? "compiler.exe"
             : "compiler"
