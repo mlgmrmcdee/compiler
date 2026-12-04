@@ -4,3 +4,13 @@ out/
 gui/node_modules/
 gui/bin/
 node_modules/
+
+/out/
+/build/
+/.vs/
+/gui/node_modules/
+/gui/bin/
+/TestResults/
+*.zip
+CMakeCache.txt
+CMakeFiles/
