@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self';
+                 style-src 'self'; object-src 'none';
+                 base-uri 'none'"
+    >
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Compiler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="brand">
+            <h1>Compiler</h1>
+            <div class="subtitle">
+                Курсовая работа
+            </div>
+            <div class="subtitle">
+                Вариант № 92 321411
+            </div>
+        </div>
+    </header>
+
+    <nav class="toolbar">
+        <button id="newButton">Новый</button>
+        <button id="openButton">Открыть</button>
+        <button id="saveButton">Сохранить</button>
+
+        <span class="separator"></span>
+
+        <select id="exampleSelect">
+            <option value="">Примеры программ</option>
+            <option value="demo">Демонстрация</option>
+            <option value="rectangle">Прямоугольник</option>
+            <option value="factorial">Факториал</option>
+            <option value="gcd">НОД</option>
+            <option value="leap">Високосный год</option>
+            <option value="sensor">Датчик</option>
+            <option value="error">Ошибка исполнения</option>
+        </select>
+
+        <div class="toolbar-space"></div>
+
+        <button id="analyzeButton" class="secondary">
+            Анализировать
+        </button>
+
+        <button id="runButton" class="primary">
+            ▶ Выполнить
+        </button>
+
+        <button id="stopButton" class="danger" disabled>
+            ■ Стоп
+        </button>
+    </nav>
+
+    <main class="workspace">
+        <section class="left-column">
+            <section class="panel editor-panel">
+                <div class="panel-heading">
+                    <h2>Исходный код</h2>
+                    <span id="fileName">program.txt</span>
+                </div>
+
+                <div class="editor-container">
+                    <pre id="lineNumbers">1</pre>
+
+                    <textarea
+                        id="sourceEditor"
+                        spellcheck="false"
+                        wrap="off"
+                        aria-label="Исходный код"
+                    ></textarea>
+                </div>
+
+                <div class="editor-footer">
+                    <span id="cursorPosition">
+                        Строка 1, столбец 1
+                    </span>
+                    <span>UTF-8</span>
+                </div>
+            </section>
+
+            <section class="panel input-panel">
+                <div class="panel-heading">
+                    <h2>Входные данные</h2>
+                </div>
+
+                <textarea
+                    id="inputEditor"
+                    spellcheck="false"
+                    placeholder="Значения для read(), через пробел или новую строку"
+                ></textarea>
+            </section>
+        </section>
+
+        <section class="right-column">
+            <div class="stages">
+                <div class="stage" id="stageLexer">
+                    <span class="dot"></span>
+                    Лексика
+                </div>
+
+                <div class="stage" id="stageParser">
+                    <span class="dot"></span>
+                    Синтаксис
+                </div>
+
+                <div class="stage" id="stageSemantic">
+                    <span class="dot"></span>
+                    Семантика
+                </div>
+
+                <div class="stage" id="stagePoliz">
+                    <span class="dot"></span>
+                    ПОЛИЗ
+                </div>
+
+                <div class="stage" id="stageRuntime">
+                    <span class="dot"></span>
+                    Исполнение
+                </div>
+            </div>
+
+            <section class="panel results-panel">
+                <div class="tabs" id="tabs">
+                    <button data-tab="output" class="active">
+                        Результат
+                    </button>
+                    <button data-tab="tokens">Лексемы</button>
+                    <button data-tab="tw">TW</button>
+                    <button data-tab="tl">TL</button>
+                    <button data-tab="tn">TN</button>
+                    <button data-tab="ti">TI</button>
+                    <button data-tab="symbols">Типы</button>
+                    <button data-tab="poliz">ПОЛИЗ</button>
+                    <button data-tab="memory">Память</button>
+                    <button data-tab="log">Журнал</button>
+                </div>
+
+                <div id="resultContent" class="result-content">
+                    <div class="empty-state">
+                        Запустите анализ или выполнение программы.
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel diagnostics-panel">
+                <div class="panel-heading">
+                    <h2>Диагностика</h2>
+                    <span id="errorCount">0 ошибок</span>
+                </div>
+
+                <pre id="diagnostics">Нет сообщений.</pre>
+            </section>
+        </section>
+    </main>
+
+    <footer class="statusbar">
+        <span id="statusText">Готов к работе</span>
+        <span>C++ / Electron</span>
+    </footer>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

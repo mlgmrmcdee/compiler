@@ -1,0 +1,11 @@
+{
+    a,b,p,s : #;
+    diagonalSquared : #;
+    ratio : @;
+    read(a,b);
+    s as a mult b;
+    p as 2 mult (a plus b);
+    diagonalSquared as a mult a plus b mult b;
+    ratio as a mult 1.0 div b;
+    write(s,p,diagonalSquared,ratio);
+}

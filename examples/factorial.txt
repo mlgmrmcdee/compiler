@@ -1,0 +1,8 @@
+{
+    n,i,f : #;
+    read(n);
+    f as 1;
+    for i as 1 to n do
+        f as f mult i;
+    write(f);
+}

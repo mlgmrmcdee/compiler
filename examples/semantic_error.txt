@@ -1,0 +1,7 @@
+{
+    x : #;
+    flag : &;
+    flag as true;
+    x as flag;
+    write(x);
+}

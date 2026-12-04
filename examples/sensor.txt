@@ -1,0 +1,11 @@
+{
+    low,high : #;
+    scale,reading : @;
+    valid : &;
+    low as 101B plus 17O;
+    high as 64H;
+    scale as 1.25E-1;
+    reading as 320D mult scale;
+    valid as (reading GE low) and (reading LE high);
+    write(reading,valid);
+}

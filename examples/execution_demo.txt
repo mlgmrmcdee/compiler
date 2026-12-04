@@ -1,0 +1,14 @@
+{
+    n,i,sum,factorial : #;
+
+    read(n);
+
+    sum as 0;
+    factorial as 1;
+
+    for i as 1 to n do
+        sum as sum plus i:
+        factorial as factorial mult i;
+
+    write(sum,factorial);
+}

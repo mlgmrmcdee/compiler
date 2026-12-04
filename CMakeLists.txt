@@ -1,0 +1,45 @@
+cmake_minimum_required(VERSION 3.20)
+project(Compiler321411 VERSION 0.7.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(compiler_core
+    src/lexer.cpp
+    src/parser.cpp
+    src/semantic.cpp
+    src/poliz.cpp
+    src/interpreter.cpp
+)
+
+target_include_directories(compiler_core PUBLIC include)
+
+if(MSVC)
+    target_compile_options(compiler_core PUBLIC /W4 /utf-8)
+else()
+    target_compile_options(compiler_core PUBLIC -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(compiler app/main.cpp)
+target_link_libraries(compiler PRIVATE compiler_core)
+
+set_target_properties(compiler PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+
+add_custom_command(TARGET compiler POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        "${CMAKE_SOURCE_DIR}/gui/bin"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:compiler>"
+        "${CMAKE_SOURCE_DIR}/gui/bin/$<TARGET_FILE_NAME:compiler>"
+)
+
+enable_testing()
+
+foreach(test lexer parser semantic poliz interpreter)
+    add_executable(${test}_tests tests/${test}_tests.cpp)
+    target_link_libraries(${test}_tests PRIVATE compiler_core)
+    add_test(NAME ${test}_tests COMMAND ${test}_tests)
+endforeach()

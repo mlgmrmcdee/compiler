@@ -1,0 +1,12 @@
+{
+    a,b,steps : #;
+    read(a,b);
+    steps as 0;
+    while a NE b do
+        steps as steps plus 1:
+        if a GT b then
+            a as a min b
+        else
+            b as b min a;
+    write(a,steps);
+}

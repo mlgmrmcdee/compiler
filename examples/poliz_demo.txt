@@ -1,0 +1,13 @@
+{
+    i,n,sum : #;
+    n as 5;
+    sum as 0;
+
+    for i as 1 to n do
+        sum as sum plus i;
+
+    if sum GT 10 then
+        write(sum)
+    else
+        write(0);
+}

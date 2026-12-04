@@ -1,0 +1,10 @@
+{
+    year : #;
+    leap : &;
+    read(year);
+    leap as (year div 400 mult 400 EQ year) or ((year div 4 mult 4 EQ year) and (year div 100 mult 100 NE year));
+    if leap then
+        write(true)
+    else
+        write(false);
+}

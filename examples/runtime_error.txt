@@ -1,0 +1,6 @@
+{
+    x,y : #;
+    x as 10;
+    y as 0;
+    write(x div y);
+}

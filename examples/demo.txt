@@ -1,0 +1,11 @@
+{
+    x, y : #;
+    z : @;
+    flag : &;
+    ! Example program !
+    x as 101B;
+    y as 17O;
+    z as 1.25E+2;
+    flag as x LT y;
+    write(x, y, z, flag);
+}
