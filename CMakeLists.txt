@@ -10,6 +10,7 @@ add_library(compiler_core
     src/parser.cpp
     src/semantic.cpp
     src/poliz.cpp
+    src/bytecode.cpp
     src/interpreter.cpp
 )
 
@@ -37,6 +38,10 @@ add_custom_command(TARGET compiler POST_BUILD
 )
 
 enable_testing()
+
+add_executable(bytecode_tests tests/bytecode_tests.cpp)
+target_link_libraries(bytecode_tests PRIVATE compiler_core)
+add_test(NAME bytecode_tests COMMAND bytecode_tests)
 
 foreach(test lexer parser semantic poliz interpreter)
     add_executable(${test}_tests tests/${test}_tests.cpp)

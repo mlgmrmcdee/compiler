@@ -4,6 +4,7 @@ const editor = $("sourceEditor");
 const inputEditor = $("inputEditor");
 
 let currentTab = "output";
+let bytecodeRadix = "bin";
 let running = false;
 let sections = {};
 let fullLog = "";
@@ -248,6 +249,7 @@ function parseOutput(stdout) {
         "TOKENS:": "tokens",
         "SYMBOL TABLE:": "symbols",
         "POLIZ:": "poliz",
+        "MACHINE CODE:": "bytecode",
         "PROGRAM EXECUTION:": "output",
         "EXECUTION TRACE:": "trace",
         "FINAL VARIABLE VALUES:": "memory"
@@ -275,6 +277,7 @@ function parseOutput(stdout) {
         if (
             /^(Lexical|Syntax|Semantic) analysis /.test(line) ||
             /^POLIZ generation /.test(line) ||
+            /^Bytecode generation /.test(line) ||
             /^Analysis completed /.test(line) ||
             /^Program execution /.test(line) ||
             /^Executed instructions:/.test(line) ||
@@ -399,6 +402,77 @@ function renderTab() {
             createTable(["Адрес", "Инструкция"], rows)
         );
 
+        return;
+    }
+
+    if (currentTab === "bytecode") {
+        const parsed = lines.map(line => {
+            const match = line.match(
+                /^\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(.*?)\s*\|\s*([01 ]+)$/
+            );
+            if (!match) return null;
+            const bits = match[4].trim().split(/\s+/);
+            if (!bits.every(value => /^[01]{8}$/.test(value)))
+                return null;
+            return {
+                index: match[1],
+                offset: match[2],
+                operation: match[3],
+                bytes: bits.map(value => parseInt(value, 2))
+            };
+        }).filter(Boolean);
+
+        if (!parsed.length) {
+            container.textContent = "Двоичный код недоступен.";
+            return;
+        }
+
+        const controls = document.createElement("div");
+        controls.className = "trace-controls";
+
+        const toggle = document.createElement("button");
+        toggle.textContent = bytecodeRadix === "bin"
+            ? "Показать HEX" : "Показать BIN";
+        toggle.addEventListener("click", () => {
+            bytecodeRadix = bytecodeRadix === "bin" ? "hex" : "bin";
+            renderTab();
+        });
+
+        const save = document.createElement("button");
+        save.textContent = "Сохранить .bin";
+        save.addEventListener("click", async () => {
+            const bytes = parsed.flatMap(entry => entry.bytes);
+            try {
+                const saved = await window.compilerAPI.saveBytecode(bytes);
+                if (saved) status("Сохранено: " + saved);
+            } catch (error) {
+                diagnostics(error.message, true);
+            }
+        });
+
+        const hint = document.createElement("span");
+        hint.className = "bytecode-hint";
+        hint.textContent =
+            "Байт-код учебной виртуальной машины, не x86.";
+
+        controls.append(toggle, save, hint);
+        container.appendChild(controls);
+
+        const rows = parsed.map(entry => [
+            entry.index,
+            entry.offset,
+            entry.operation,
+            entry.bytes.map(byte => bytecodeRadix === "bin"
+                ? byte.toString(2).padStart(8, "0")
+                : byte.toString(16).toUpperCase().padStart(2, "0")
+            ).join(" ")
+        ]);
+
+        container.appendChild(createTable(
+            ["№ ПОЛИЗа", "Смещение", "Команда",
+             bytecodeRadix === "bin" ? "Двоичный код" : "HEX"],
+            rows
+        ));
         return;
     }
 

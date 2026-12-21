@@ -18,5 +18,8 @@ contextBridge.exposeInMainWorld("compilerAPI", {
         ipcRenderer.invoke("file:open"),
 
     saveFile: content =>
-        ipcRenderer.invoke("file:save", content)
+        ipcRenderer.invoke("file:save", content),
+
+    saveBytecode: bytes =>
+        ipcRenderer.invoke("bytecode:save", bytes)
 });

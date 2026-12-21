@@ -279,6 +279,27 @@ ipcMain.handle("file:save", async (event, content) => {
     return path.basename(result.filePath);
 });
 
+ipcMain.handle("bytecode:save", async (event, bytes) => {
+    if (!Array.isArray(bytes) ||
+        bytes.length > 2000000 ||
+        !bytes.every(byte => Number.isInteger(byte) &&
+            byte >= 0 && byte <= 255)) {
+        throw new Error("Invalid bytecode data");
+    }
+
+    const result = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: "program.bin",
+        filters: [
+            { name: "Binary bytecode", extensions: ["bin"] }
+        ]
+    });
+
+    if (result.canceled) return null;
+
+    await fs.writeFile(result.filePath, Buffer.from(bytes));
+    return path.basename(result.filePath);
+});
+
 app.whenReady().then(createWindow);
 
 app.on("before-quit", () => {

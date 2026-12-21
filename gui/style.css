@@ -486,6 +486,9 @@ textarea::placeholder {
     text-decoration: underline wavy #f27b86;
 }
 
+/* Educational bytecode viewer */
+.bytecode-hint { color: var(--muted); font-size: 11px; }
+
 .trace-controls {
     display: flex;
     align-items: center;

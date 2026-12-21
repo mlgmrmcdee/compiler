@@ -2,6 +2,7 @@
 #include "parser.hpp"
 #include "semantic.hpp"
 #include "interpreter.hpp"
+#include "bytecode.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -141,6 +142,9 @@ int main(int argc, char* argv[]) {
     std::cout << mc::formatPoliz(semantic.poliz);
 
     std::cout << "\nPOLIZ generation completed successfully.\n";
+    std::cout << "\nMACHINE CODE:\n";
+    std::cout << mc::formatBytecode(semantic.poliz);
+    std::cout << "\nBytecode generation completed successfully.\n";
     if (argc > 2 && std::string_view(argv[2]) == "--analyze") {
         std::cout << "\nAnalysis completed successfully.\n";
         return 0;
